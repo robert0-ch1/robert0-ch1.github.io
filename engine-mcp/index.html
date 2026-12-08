@@ -19,18 +19,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* A paper's companion page: set like a journal article, left-aligned, serif text.
-   Sans only for interface (buttons, players, labels). One deep red accent. */
+   Sans only for interface. Each sound is a spectrogram you play and scrub. */
 :root {
   --bg: #ffffff; --soft: #f6f5f3; --text: #18171a; --muted: #55525a; --line: #e4e2df;
-  --accent: #9e1b1b; --scope-bg: #121214; --scope-line: #ff6b5e; --scope-grid: #2a2a2e;
+  --accent: #9e1b1b; --spec-bg: #0e0e12;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #111113; --soft: #1b1b1e; --text: #ebe9e6; --muted: #a9a5ad; --line: #2d2d31; --accent: #ff7a6b; --scope-bg: #222226; --scope-grid: #34343a; }
+  :root:not([data-theme="light"]) { --bg: #111113; --soft: #1b1b1e; --text: #ebe9e6; --muted: #a9a5ad; --line: #2d2d31; --accent: #ff7a6b; --spec-bg: #050507; }
 }
-:root[data-theme="dark"] { --bg: #111113; --soft: #1b1b1e; --text: #ebe9e6; --muted: #a9a5ad; --line: #2d2d31; --accent: #ff7a6b; --scope-bg: #222226; --scope-grid: #34343a; }
+:root[data-theme="dark"] { --bg: #111113; --soft: #1b1b1e; --text: #ebe9e6; --muted: #a9a5ad; --line: #2d2d31; --accent: #ff7a6b; --spec-bg: #050507; }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.62 var(--serif); overflow-x: clip; }
@@ -38,7 +38,7 @@ a { color: var(--accent); text-underline-offset: 2px; }
 p { margin: 0 0 14px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 h2 { font-size: 1.55rem; margin: 64px 0 16px; padding-top: 28px; border-top: 1px solid var(--line); }
-h3 { font-size: 1.12rem; margin: 28px 0 6px; }
+h3 { font-size: 1.12rem; margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Page grid: contents on the left, article on the right */
@@ -54,16 +54,17 @@ nav.toc { grid-column: 1; grid-row: 1 / span 3; }
 /* Title block */
 header { padding: 72px 0 8px; max-width: 760px; }
 header h1 { font-size: clamp(1.85rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.1; margin: 0 0 18px; }
-.authors { font-size: 1.12rem; margin: 0; }
-.affil { color: var(--muted); margin: 2px 0 22px; }
+.authors { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 36px; font-size: 1.15rem; }
+.authors li { flex: none; }
+.affil { color: var(--muted); margin: 4px 0 22px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--text); background: var(--text); color: var(--bg); font: 500 15px var(--sans); text-decoration: none; cursor: pointer; }
 .btn.line { background: transparent; color: var(--text); border-color: var(--line); }
+.btn.line:hover { border-color: var(--text); }
 .btn svg { width: 16px; height: 16px; flex: none; }
 
 main { max-width: 760px; }
 .abstract h2 { margin-top: 40px; }
-.abstract p { font-size: 1.04rem; }
 
 /* Key figures: a ruled row, like a results table */
 .figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--text); border-bottom: 1px solid var(--line); margin: 24px 0 0; }
@@ -72,38 +73,21 @@ main { max-width: 760px; }
 .figures b.win { color: var(--accent); }
 .figures span { display: block; font: 13px/1.4 var(--sans); color: var(--muted); margin-top: 6px; }
 
-/* Live demo: the app keeps its desktop layout and is scaled to fit */
-.stage { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: #0b0b0c; aspect-ratio: 16 / 10; }
-.stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.stage .app { position: absolute; top: 0; left: 0; width: 1600px; height: 1000px; transform-origin: 0 0; border: 0; background: #0b0b0c; }
-.stage:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; }
-.stage:fullscreen .app { width: 100%; height: 100%; transform: none !important; }
-/* Fallback when the browser refuses real full screen (iPhone, some embedded views): fill the window */
-.stage.max { position: fixed; inset: 0; z-index: 50; border-radius: 0; border: 0; aspect-ratio: auto; }
-.stage.max .app { width: 100%; height: 100%; transform: none !important; }
-.close { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; display: none; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.92); color: #111; font: 500 14px var(--sans); cursor: pointer; }
-.stage.max .close { display: block; }
-body.lock { overflow: hidden; }
-.start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(8, 8, 9, 0.45); border: 0; cursor: pointer; color: #fff; font: 15px var(--sans); }
-.start:hover { background: rgba(8, 8, 9, 0.3); }
-.start .play { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: #fff; color: #111; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); }
-.start .play svg { width: 16px; height: 16px; }
-.start .hint { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
-.offline { position: absolute; inset: auto 12px 12px; margin: 0; background: rgba(8, 8, 9, 0.85); color: #fff; border-radius: 8px; padding: 10px 14px; font: 14px/1.45 var(--sans); }
-.offline a { color: #fff; }
-.stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; }
-.stage-bar p { margin: 0; font: 14px/1.5 var(--sans); color: var(--muted); flex: 1 1 280px; }
-.stage-bar .actions { flex: none; }
-.tries { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; border-top: 1px solid var(--line); }
-.tries li { padding: 12px 0; font-size: 0.95rem; }
-.tries b { display: block; font: 600 13px var(--sans); color: var(--muted); margin-bottom: 2px; }
+/* Live demo: a card that opens the app in its own tab */
+.demo { position: relative; display: block; max-width: 560px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0b0b0c; aspect-ratio: 16 / 10; color: #fff; text-decoration: none; }
+.demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+.demo:hover img { transform: scale(1.02); }
+.demo .go { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 8, 9, 0.42); }
+.demo .go span { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: #fff; color: #111; font: 600 15px var(--sans); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); }
+.demo.off .go span { background: rgba(255, 255, 255, 0.85); color: #444; }
+.hint { font: 14px/1.5 var(--sans); color: var(--muted); margin: 10px 0 0; }
 
-/* Audio rows: one player per sound, each with its own oscilloscope */
+/* Clips: each sound is a spectrogram with a playhead */
 .clips { border-top: 2px solid var(--text); margin-top: 18px; }
-.clip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: center; }
-.clip .prompt { font-style: italic; margin: 0 0 4px; }
-.clip .did { font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 0; }
-.player { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.clip { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.clip .prompt { font-style: italic; margin: 0 0 2px; }
+.clip .did { font: 13px/1.5 var(--sans); color: var(--muted); margin: 0 0 10px; }
+.player { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .pp { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .pp:hover { border-color: var(--text); }
 .pp svg { width: 16px; height: 16px; }
@@ -111,23 +95,24 @@ body.lock { overflow: hidden; }
 .player.on .pp { background: var(--accent); border-color: var(--accent); color: #fff; }
 .player.on .i-play { display: none; }
 .player.on .i-pause { display: block; }
-.scope { position: relative; height: 52px; border-radius: 6px; background: var(--scope-bg); overflow: hidden; cursor: pointer; }
-.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.scope .pos { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--scope-line); }
-.time { font: 13px var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 34px; text-align: right; }
+.spec { position: relative; height: 64px; border-radius: 6px; background: var(--spec-bg); overflow: hidden; cursor: pointer; touch-action: none; }
+.spec canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.spec .done { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(255, 255, 255, 0.12); pointer-events: none; }
+.spec .head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, 0.6); pointer-events: none; opacity: 0; }
+.player.on .head, .player.seen .head { opacity: 1; }
+.time { font: 13px var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 36px; text-align: right; }
 
 /* Listening study: a block per target, a row per condition */
-.target { margin-top: 26px; }
-.target h3 { margin: 0; }
+.target { margin-top: 28px; }
 .target .desc { margin: 0 0 8px; font-style: italic; color: var(--muted); }
 .conds { border-top: 1px solid var(--text); }
-.cond { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cond { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .cond > span { font: 14px var(--sans); }
-.cond > span small { display: block; color: var(--muted); font-size: 12.5px; }
 .cond.llm > span { color: var(--accent); font-weight: 600; }
+.cond .spec { height: 48px; }
 
 /* Architecture diagram */
-.diagram { overflow-x: auto; margin: 24px 0 8px; }
+.diagram { overflow-x: auto; margin: 8px 0; }
 .diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
 .diagram .panel { fill: var(--soft); stroke: var(--line); }
 .diagram .box { fill: var(--bg); stroke: var(--line); }
@@ -142,17 +127,16 @@ body.lock { overflow: hidden; }
 .diagram .wire.cmd { stroke: var(--accent); }
 .diagram .arrow { fill: var(--muted); }
 .diagram .arrow.cmd { fill: var(--accent); }
+.points { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--line); }
+.points li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.points b { display: block; }
 figure { margin: 24px 0; }
-figcaption { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 10px; }
 figure img { width: 100%; height: auto; display: block; }
 figure.chart img { background: #fff; padding: 8px; border-radius: 6px; }
-.points { padding-left: 20px; margin: 16px 0 0; }
-.points li { margin-bottom: 10px; }
-.note { font: 14px/1.5 var(--sans); color: var(--muted); }
+figcaption, .note { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 10px; }
 
 pre { background: var(--soft); border-radius: 8px; padding: 16px; overflow-x: auto; font: 13px/1.55 var(--mono); margin: 0; }
-.cite-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.cite-head h2 { flex: 1; }
+.cite-row { display: flex; justify-content: flex-end; margin: -52px 0 12px; }
 footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); font: 14px/1.6 var(--sans); color: var(--muted); max-width: 760px; }
 footer a { color: inherit; }
 
@@ -169,12 +153,10 @@ footer a { color: inherit; }
   body { font-size: 16.5px; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures div:last-child { grid-column: 1 / -1; }
-  .tries { grid-template-columns: minmax(0, 1fr); }
-  .clip { grid-template-columns: minmax(0, 1fr); }
+  .points { grid-template-columns: minmax(0, 1fr); }
   .cond { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .stage-bar .actions { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .demo img { transition: none; } }
 </style>
 </head>
 <body>
@@ -182,16 +164,16 @@ footer a { color: inherit; }
 
 <header>
   <h1>Natural-language Control of a Procedural Engine Synthesiser Using an MCP Server</h1>
-  <p class="authors">Roberto Chiurazzi and Joshua D. Reiss</p>
+  <ul class="authors"><li>Roberto Chiurazzi</li><li>Joshua D. Reiss</li></ul>
   <p class="affil">Centre for Digital Music, Queen Mary University of London</p>
   <div class="actions">
     <a class="btn" href="paper.pdf" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
       Paper (PDF)
     </a>
-    <a class="btn line" href="#demo">
+    <a class="btn line" href="https://enginemcp.duckdns.org/engine.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-      Live demo
+      Live demo ↗
     </a>
   </div>
 </header>
@@ -213,51 +195,31 @@ footer a { color: inherit; }
   <h2>Abstract</h2>
   <p>Procedural audio offers responsive sound generation, but its technical parameters can be difficult to relate to a designer’s high-level intent. This paper presents a browser-based interface in which a large language model translates natural-language descriptions into validated Model Context Protocol (MCP) operations for a real-time procedural engine synthesiser. The resulting synthesis state remains visible and editable, while natural-language instructions control the underlying procedural model.</p>
   <p>An adapted MUSHRA-style evaluation compared manually and language-mediated stimuli for three vehicle targets. Twenty-one complete sessions were collected, with 15 listeners retained after hidden-reference and anchor screening. Repeated-measures ANOVA showed higher overall ratings for language-mediated production for both SOUND (p = 0.039) and ACTION (p &lt; 0.001), although significant method-by-vehicle interactions showed that the advantage depended on the target. The results support the feasibility of structured, language-based control of a complex procedural synthesiser and highlight instrument-specific semantic grounding, explicit temporal representation, shared editable state, and layered validation as key design principles.</p>
-  <div class="figures" aria-label="Key figures from the listening study and the system">
-    <div><b>15</b><span>listeners retained from 21 sessions</span></div>
-    <div><b class="win">p = 0.039</b><span>SOUND: language-mediated rated higher</span></div>
-    <div><b class="win">p &lt; 0.001</b><span>ACTION: language-mediated rated higher</span></div>
-    <div><b>17</b><span>vehicles the model can choose from</span></div>
-    <div><b>9</b><span>typed MCP tools, each call validated</span></div>
+  <div class="figures" aria-label="Key figures">
+    <div><b>15</b><span>listeners</span></div>
+    <div><b class="win">p = 0.039</b><span>SOUND</span></div>
+    <div><b class="win">p &lt; 0.001</b><span>ACTION</span></div>
+    <div><b>17</b><span>vehicles</span></div>
+    <div><b>9</b><span>MCP tools</span></div>
   </div>
 </section>
 
 <section id="demo">
   <h2>Live demo</h2>
-  <div class="stage" id="stage">
-    <img class="poster" src="media/interface.webp" width="1600" height="1000" alt="The Engine MCP interface mid-scene: a prompt about a motorcycle in the chat, the RPM curve through eight gear changes on the timeline, the spectrogram, and the synthesiser sliders and effects.">
-    <button class="start" id="start" type="button">
-      <span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Start the demo</span>
-      <span class="hint">Headphones on: the sound moves around you</span>
-    </button>
-    <button class="close" id="close" type="button">Close ✕</button>
-  </div>
-  <div class="stage-bar">
-    <p>Describe a vehicle and what it does. The model picks the engine, drives it and places it around you; then edit anything by hand.</p>
-    <div class="actions">
-      <button class="btn line" type="button" id="full">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
-        Full screen
-      </button>
-      <a class="btn line" id="newtab" href="https://enginemcp.duckdns.org/engine.html" target="_blank" rel="noopener">New tab ↗</a>
-    </div>
-  </div>
-  <ul class="tries">
-    <li><b>Try</b>“A taxi arriving and pulling up beside me.”</li>
-    <li><b>Then follow up</b>“Make it rev more before it stops.”</li>
-    <li><b>Or a whole scene</b>“A lorry leaves the motorway and drives into a long tunnel.”</li>
-  </ul>
+  <a class="demo" id="demoCard" href="https://enginemcp.duckdns.org/engine.html" target="_blank" rel="noopener">
+    <img src="media/interface.webp" width="1600" height="1000" alt="The Engine MCP interface: chat, rev timeline, spectrogram and synthesiser controls.">
+    <span class="go"><span id="demoLabel">Start the demo ↗</span></span>
+  </a>
+  <p class="hint">Headphones on. Try “a taxi arriving and pulling up beside me”.</p>
 </section>
 
 <section id="examples">
   <h2>Audio examples</h2>
-  <p>Each example is one prompt sent to the live demo, recorded from its output. The only edits are matched loudness and, for the lawnmower, a shorter excerpt. Headphones recommended; click a scope to jump within a clip.</p>
   <div class="clips" id="clips"></div>
 </section>
 
 <section id="method">
   <h2>How it works</h2>
-  <p>The model never writes audio. It describes what should happen through typed MCP tools; deterministic code turns that into sound the user can still edit.</p>
   <figure class="diagram" aria-label="System architecture">
 <svg viewBox="0 0 1000 600" role="img" aria-labelledby="archTitle">
   <title id="archTitle">Architecture: the browser sends the prompt and current state to the proxy; the proxy runs the language model with the MCP server's tools; the MCP server validates each call, simulates driving and movement, and sends commands back to the browser's timeline, synthesiser and effects.</title>
@@ -353,33 +315,29 @@ footer a { color: inherit; }
   <text class="s" x="340" y="354" text-anchor="middle">commands</text>
 </svg>
   </figure>
-  <figcaption>The current system. Commands reach the browser through the proxy’s WebSocket; the browser stays the single source of truth for what is playing.</figcaption>
   <ul class="points">
-    <li><b>The model describes, physics decides.</b> For a driving scene the model writes a short driver script (idle, pull away through three gears, brake). A drivetrain simulation with torque, clutch, gear ratios and drag turns it into the rev curve, so gear-change dips and engine braking come out right without hand-written rules.</li>
-    <li><b>Movement follows the speed.</b> When the vehicle drives past, around or through the listener, its path is computed from the simulated speed. A stationary engine stays put unless the model gives a reason to move it.</li>
-    <li><b>Circles a vehicle could really drive.</b> A circling vehicle follows a loop whose radius comes from its speed and the cornering grip of that vehicle, so a Formula 1 car corners far tighter than a lorry at the same speed. The listener stands inside the loop, nearer its front: each lap the vehicle passes close in front and goes round far behind, so distance and Doppler pitch change as they would at a track.</li>
-    <li><b>Distance you can hear.</b> The direct sound falls with distance and the reverb falls half as fast, so a far vehicle has more room than direct sound, the main cue for distance, without the room taking over.</li>
-    <li><b>Everything about the engine lives in one model card.</b> The parameters, presets, vehicle profiles (top speed, grip, gears), the loudness and tone calibration and the guide the model reads are in one file. The MCP server and the proxy contain nothing specific to the engine, so another procedural model can be connected by writing its own card.</li>
-    <li><b>Any model, free by default.</b> The same tools work with Claude, GPT-OSS, Nemotron, Llama or a local model. A local model in LM Studio is used when it is running; otherwise the turn goes to the free Nemotron on OpenRouter. Paid models are never used as a fallback.</li>
-    <li><b>Validated, then visible.</b> Every tool call is checked against the synthesiser’s schema before it plays. The result lands on the timeline as ordinary curves and lanes, which the user can redraw, undo or refine with a follow-up prompt.</li>
+    <li><b>The model describes, physics decides</b>A driver script becomes revs through a drivetrain simulation.</li>
+    <li><b>Movement follows the speed</b>Passes and circles come from simulated speed and grip.</li>
+    <li><b>Distance you can hear</b>Reverb fades half as fast as the direct sound.</li>
+    <li><b>One model card</b>Everything engine-specific lives in one file.</li>
+    <li><b>Any model, free by default</b>Local LM Studio first, then the free Nemotron.</li>
+    <li><b>Validated, then editable</b>Every call is checked, then lands on the timeline.</li>
   </ul>
 </section>
 
 <section id="study">
   <h2>Listening study</h2>
-  <p>The study evaluated the system as described in the paper (August 2026). Since then the demo has gained the driving simulation, binaural movement around the listener, changes of space within a scene, circling paths derived from speed and grip, reverb that fades with distance, and free local models.</p>
-  <p>Fifteen listeners (after screening) rated how well each stimulus matched a written target on two pages: <b>SOUND</b>, the engine character, and <b>ACTION</b>, the behaviour over time. The same researcher produced the manual and language-mediated stimuli with the same synthesiser, within ten minutes each. These are the stimuli as presented in the test.</p>
+  <p>15 listeners rated each stimulus against a written target, for <b>SOUND</b> (engine character) and <b>ACTION</b> (behaviour over time).</p>
   <div id="targets"></div>
-  <p class="note">Reference: a recording of the real vehicle. Anchor: a deliberately mismatched engine character or behaviour, made with the same synthesiser.</p>
   <figure class="chart">
     <img src="media/results.png" alt="Bar charts of mean ratings. SOUND: city car manual about 40, language 53; tractor manual 76, language 46; sports car manual 43, language 78. ACTION: city car manual 77, language 78; tractor manual 57, language 69; sports car manual 55, language 84.">
-    <figcaption>Mean ratings for manual and language-mediated production across the three vehicles. Error bars show standard errors.</figcaption>
+    <figcaption>Mean ratings, manual vs language-mediated. Error bars: standard error.</figcaption>
   </figure>
 </section>
 
 <section id="bibtex">
-  <div class="cite-head"><h2>Citation</h2></div>
-  <p><button class="btn line" type="button" id="copyBib">Copy BibTeX</button></p>
+  <h2>Citation</h2>
+  <div class="cite-row"><button class="btn line" type="button" id="copyBib">Copy</button></div>
 <pre id="bib">@misc{chiurazzi2026engine,
   title  = {Natural-language Control of a Procedural Engine Synthesiser Using an MCP Server},
   author = {Chiurazzi, Roberto and Reiss, Joshua D.},
@@ -393,8 +351,7 @@ footer a { color: inherit; }
 
 <footer>
   Engine synthesis based on the Nemisindo engine model. © 2026 Roberto Chiurazzi ·
-  <a href="https://robertochiurazzi.com/">robertochiurazzi.com</a> · chiurazzirob@gmail.com<br>
-  Page updated 8 December 2026.
+  <a href="https://robertochiurazzi.com/">robertochiurazzi.com</a> · chiurazzirob@gmail.com
 </footer>
 
 </div>
@@ -402,193 +359,187 @@ footer a { color: inherit; }
 <script>
 {
 const DEMO_URL = "https://enginemcp.duckdns.org/engine.html";
-const APP_W = 1600;
 
 const EXAMPLES = [
-  ["motorcycle_around", "make a motorcycle accelerate 6 gears slowly around my ears, after, make it rev in front of me and finally accelerate through me", "Motorcycle · 30 s · 8 gear changes · moves in 3 parts: circle, placed in front, pass through"],
-  ["taxi", "a taxi arriving and pulling up beside me", "Four-cylinder car · 13 s · street · approaches, then stops beside the listener"],
-  ["getaway_tunnel", "a getaway car escaping through a tunnel", "Aggressive V8 · 21 s · 3 gear changes · tunnel · passes by"],
-  ["lorry_tunnel", "a lorry leaving the motorway and driving into a long tunnel", "Diesel truck · 13 s · passes by · space changes from open field to tunnel"],
-  ["jetski", "a jetski blasting across a lake", "Jetski · 23 s · open field · passes by"],
-  ["lawnmower", "someone starting a lawnmower and mowing the grass", "Small single-cylinder engine · start attempts, then steady running · first 30 s of a 55 s scene"],
+  ["motorcycle_around", "make a motorcycle accelerate 6 gears slowly around my ears, after, make it rev in front of me and finally accelerate through me", "Motorcycle · 8 gear changes · circles, stops in front, passes through"],
+  ["taxi", "a taxi arriving and pulling up beside me", "Four-cylinder car · street · approaches and stops"],
+  ["getaway_tunnel", "a getaway car escaping through a tunnel", "Aggressive V8 · 3 gear changes · tunnel · passes by"],
+  ["lorry_tunnel", "a lorry leaving the motorway and driving into a long tunnel", "Diesel truck · open field into tunnel · passes by"],
+  ["jetski", "a jetski blasting across a lake", "Jetski · open field · passes by"],
+  ["lawnmower", "someone starting a lawnmower and mowing the grass", "Small engine · start attempts, then steady running · first 30 s"],
 ];
 const TARGETS = [
   ["city_car", "City car", "A city car revving once, then idling."],
   ["tractor", "Tractor", "A tractor idling."],
   ["sports_car", "Sports car", "A sports car revving once aggressively, then idling."],
 ];
-const CONDS = [
-  ["reference", "Reference", "recording of the real vehicle"],
-  ["manual", "Manual", "made by hand with the synthesiser"],
-  ["llm", "Language-mediated", "made through the system"],
-  ["anchor", "Anchor", "deliberately mismatched"],
-];
+const CONDS = [["reference", "Real recording"], ["manual", "Manual"], ["llm", "Language-mediated"], ["anchor", "Anchor"]];
 
 const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ICONS = '<svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-const player = (src, label) => `<div class="player" data-src="${src}"><button class="pp" type="button" aria-label="Play ${esc(label)}">${ICONS}</button><div class="scope" role="slider" aria-label="Position in ${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1"><canvas></canvas><i class="pos"></i></div><span class="time">0:00</span></div>`;
+const player = (src, label) => `<div class="player" data-src="${src}" data-label="${esc(label)}"><button class="pp" type="button" aria-label="Play ${esc(label)}">${ICONS}</button><div class="spec" role="slider" tabindex="0" aria-label="Position in ${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas><i class="done"></i><i class="head"></i></div><span class="time">–:––</span></div>`;
 
 document.getElementById("clips").innerHTML = EXAMPLES.map(([id, prompt, did]) =>
-  `<div class="clip"><div><p class="prompt">“${esc(prompt)}”</p><p class="did">${esc(did)}</p></div>${player(`audio/examples/${id}.mp3`, prompt)}</div>`).join("");
+  `<div class="clip"><p class="prompt">“${esc(prompt)}”</p><p class="did">${esc(did)}</p>${player(`audio/examples/${id}.mp3`, prompt)}</div>`).join("");
 document.getElementById("targets").innerHTML = TARGETS.map(([id, name, desc]) =>
-  `<div class="target"><h3>${name}</h3><p class="desc">“${esc(desc)}”</p><div class="conds">${CONDS.map(([c, cname, note]) =>
-    `<div class="cond ${c}"><span>${cname}<small>${note}</small></span>${player(`audio/study/${id}_${c}.mp3`, `${name}, ${cname}`)}</div>`).join("")}</div></div>`).join("");
+  `<div class="target"><h3>${name}</h3><p class="desc">“${esc(desc)}”</p><div class="conds">${CONDS.map(([c, cname]) =>
+    `<div class="cond ${c}"><span>${cname}</span>${player(`audio/study/${id}_${c}.mp3`, `${name}, ${cname}`)}</div>`).join("")}</div></div>`).join("");
 
-// ---- Players with an oscilloscope each. One Web Audio graph per clip,
-// created on first play; only one clip plays at a time.
-let ctx = null, current = null;
-const fmt = t => !isFinite(t) ? "0:00" : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = t => !isFinite(t) ? "–:––" : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
+// ---- Spectrograms: each clip is decoded once, when it comes near the screen,
+// into a fixed grid (time columns x log-frequency rows) that is drawn to fit.
+const COLS = 480, ROWS = 72, N = 2048, FMIN = 30, FMAX = 12000, RANGE = 75;
+const STOPS = [[14, 14, 18], [52, 16, 74], [150, 28, 74], [228, 80, 48], [252, 176, 72], [252, 246, 200]];
+const color = t => {   // dark -> purple -> red -> orange -> pale yellow
+  const x = Math.max(0, Math.min(1, t)) * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x)), f = x - i;
+  return STOPS[i].map((v, k) => Math.round(v + (STOPS[i + 1][k] - v) * f));
+};
+const win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+function fft(re, im) {   // in place, radix 2
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const u = i + k, v = u + len / 2, tr = re[v] * cr - im[v] * ci, ti = re[v] * ci + im[v] * cr;
+        re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+}
+let decoder = null;
+async function analyse(p) {
+  decoder ||= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 44100);
+  const data = await (await fetch(p.src)).arrayBuffer();
+  const buf = await decoder.decodeAudioData(data);
+  p.duration = buf.duration;
+  p.time.textContent = fmt(buf.duration);
+  const ch = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate;
+  const mono = new Float32Array(len);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / ch; }
+  const binOf = r => (FMIN * Math.pow(FMAX / FMIN, r / (ROWS - 1))) * N / sr;
+  const db = new Float32Array(COLS * ROWS), re = new Float32Array(N), im = new Float32Array(N);
+  let max = -Infinity;
+  for (let c = 0; c < COLS; c++) {
+    const s = Math.floor(c / COLS * Math.max(0, len - N));
+    for (let i = 0; i < N; i++) { re[i] = (mono[s + i] || 0) * win[i]; im[i] = 0; }
+    fft(re, im);
+    for (let r = 0; r < ROWS; r++) {
+      const lo = Math.floor(binOf(r - 0.5)), hi = Math.max(lo + 1, Math.ceil(binOf(r + 0.5)));
+      let m = 0;
+      for (let b = Math.max(1, lo); b < Math.min(N / 2, hi); b++) m = Math.max(m, re[b] * re[b] + im[b] * im[b]);
+      const v = 10 * Math.log10(m + 1e-12);
+      db[c * ROWS + r] = v; if (v > max) max = v;
+    }
+  }
+  const img = new ImageData(COLS, ROWS);
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+    const [R, G, B] = color(1 + (db[c * ROWS + r] - max) / RANGE), o = ((ROWS - 1 - r) * COLS + c) * 4;
+    img.data[o] = R; img.data[o + 1] = G; img.data[o + 2] = B; img.data[o + 3] = 255;
+  }
+  p.bitmap = document.createElement("canvas");
+  p.bitmap.width = COLS; p.bitmap.height = ROWS;
+  p.bitmap.getContext("2d").putImageData(img, 0, 0);
+  paint(p);
+}
+function paint(p) {
+  const c = p.canvas, r = devicePixelRatio || 1, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r);
+  if (!w || !p.bitmap) return;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = true;
+  g.drawImage(p.bitmap, 0, 0, w, h);
+}
+
+// ---- Players: one clip at a time; click or drag on a spectrogram to move the playhead.
+let current = null;
 const players = [...document.querySelectorAll(".player")].map(el => {
-  const p = { el, audio: new Audio(), canvas: el.querySelector("canvas"), pos: el.querySelector(".pos"), time: el.querySelector(".time"), scope: el.querySelector(".scope"), an: null, buf: null };
-  p.audio.preload = "metadata";
-  p.audio.src = el.dataset.src;
-  p.audio.addEventListener("loadedmetadata", () => { p.time.textContent = fmt(p.audio.duration); });
-  p.audio.addEventListener("ended", () => stop(p, true));
-  p.audio.addEventListener("timeupdate", () => progress(p));
-  el.querySelector(".pp").addEventListener("click", () => current === p ? stop(p) : play(p));
-  p.scope.addEventListener("click", e => {
-    const d = p.audio.duration;
-    if (!isFinite(d)) return play(p);
-    const r = p.scope.getBoundingClientRect();
-    p.audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
-    if (current !== p) play(p); else progress(p);
+  const p = { el, src: el.dataset.src, label: el.dataset.label, audio: null, duration: NaN, bitmap: null,
+    canvas: el.querySelector("canvas"), spec: el.querySelector(".spec"), head: el.querySelector(".head"), done: el.querySelector(".done"), time: el.querySelector(".time"), btn: el.querySelector(".pp") };
+  p.btn.addEventListener("click", () => current === p ? pause(p) : play(p));
+  const seek = e => {
+    const r = p.spec.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    at(p, f);
+  };
+  p.spec.addEventListener("pointerdown", e => { p.spec.setPointerCapture(e.pointerId); seek(e); if (current !== p) play(p); });
+  p.spec.addEventListener("pointermove", e => { if (p.spec.hasPointerCapture(e.pointerId)) seek(e); });
+  p.spec.addEventListener("keydown", e => {
+    const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key];
+    if (d) { e.preventDefault(); const a = audio(p); if (isFinite(a.duration)) at(p, (a.currentTime + d) / a.duration); }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); current === p ? pause(p) : play(p); }
   });
   return p;
 });
-
-function progress(p) {
-  const d = p.audio.duration, t = p.audio.currentTime;
+function audio(p) {
+  if (p.audio) return p.audio;
+  const a = p.audio = new Audio(p.src);
+  a.preload = "auto";
+  a.addEventListener("ended", () => { pause(p); a.currentTime = 0; show(p); });
+  a.addEventListener("loadedmetadata", () => show(p));
+  return a;
+}
+function at(p, f) {
+  const a = audio(p), d = isFinite(a.duration) ? a.duration : p.duration;
+  if (!isFinite(d)) return;
+  const go = () => { a.currentTime = f * a.duration; show(p); };
+  isFinite(a.duration) ? go() : a.addEventListener("loadedmetadata", go, { once: true });
+  p.el.classList.add("seen");
+  p.head.style.left = p.done.style.width = (f * 100) + "%";
+}
+function show(p) {
+  const a = p.audio, d = a && isFinite(a.duration) ? a.duration : p.duration, t = a ? a.currentTime : 0;
   const f = isFinite(d) && d > 0 ? t / d : 0;
-  p.pos.style.width = (f * 100) + "%";
-  p.scope.setAttribute("aria-valuenow", Math.round(f * 100));
+  p.head.style.left = p.done.style.width = (f * 100) + "%";
+  p.spec.setAttribute("aria-valuenow", Math.round(f * 100));
   p.time.textContent = current === p || t > 0 ? fmt(t) : fmt(d);
 }
-
 async function play(p) {
-  if (current && current !== p) stop(current);
-  try {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (!p.an) {
-      const src = ctx.createMediaElementSource(p.audio);
-      p.an = ctx.createAnalyser();
-      p.an.fftSize = 2048;
-      p.buf = new Float32Array(p.an.fftSize);
-      src.connect(p.an); p.an.connect(ctx.destination);
-    }
-    if (ctx.state === "suspended") await ctx.resume();
-  } catch (e) { p.an = null; }   // no Web Audio: still plays, without the scope
+  if (current && current !== p) pause(current);
   current = p;
-  p.el.classList.add("on");
-  p.el.querySelector(".pp").setAttribute("aria-label", "Pause");
-  try { await p.audio.play(); } catch (e) { stop(p); return; }
-  requestAnimationFrame(loop);
+  p.el.classList.add("on", "seen");
+  p.btn.setAttribute("aria-label", "Pause " + p.label);
+  try { await audio(p).play(); } catch (e) { pause(p); return; }
+  const tick = () => { if (current !== p) return; show(p); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
 }
-
-function stop(p, ended) {
-  p.audio.pause();
-  if (ended) p.audio.currentTime = 0;
+function pause(p) {
+  p.audio?.pause();
   p.el.classList.remove("on");
-  p.el.querySelector(".pp").setAttribute("aria-label", "Play");
+  p.btn.setAttribute("aria-label", "Play " + p.label);
   if (current === p) current = null;
-  progress(p);
-  draw(p, false);
+  show(p);
 }
 
-function size(c) {
-  const r = devicePixelRatio || 1, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r);
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  return [w, h, r];
-}
+// Decode clips one after another as they approach the screen.
+const queue = [];
+let busy = false;
+const next = async () => {
+  if (busy || !queue.length) return;
+  busy = true;
+  const p = queue.shift();
+  try { await analyse(p); } catch (e) { p.time.textContent = fmt(NaN); }
+  busy = false; next();
+};
+const near = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  near.unobserve(e.target);
+  queue.push(players.find(p => p.spec === e.target)); next();
+}), { rootMargin: "400px 0px" });
+players.forEach(p => near.observe(p.spec));
+const resize = new ResizeObserver(() => players.forEach(paint));
+players.forEach(p => resize.observe(p.canvas));
 
-// Draws one frame: the live waveform, triggered on a rising zero crossing so
-// it holds still like a real scope; a flat trace when stopped.
-function draw(p, live) {
-  const c = p.canvas, g = c.getContext("2d"), [W, H, r] = size(c);
-  if (!W) return;
-  g.clearRect(0, 0, W, H);
-  g.strokeStyle = css("--scope-grid"); g.lineWidth = r;
-  g.beginPath();
-  for (let i = 1; i < 8; i++) { const x = Math.round(W * i / 8) + 0.5; g.moveTo(x, 0); g.lineTo(x, H); }
-  g.moveTo(0, Math.round(H / 2) + 0.5); g.lineTo(W, Math.round(H / 2) + 0.5);
-  g.stroke();
-  g.strokeStyle = css("--scope-line"); g.lineWidth = 1.6 * r; g.lineJoin = "round";
-  g.beginPath();
-  if (live && p.an) {
-    const b = p.buf; p.an.getFloatTimeDomainData(b);
-    const span = 1024;
-    let s = 0;
-    for (let i = 1; i < b.length - span; i++) if (b[i - 1] < 0 && b[i] >= 0) { s = i; break; }
-    let peak = 0.05;
-    for (let i = s; i < s + span; i++) peak = Math.max(peak, Math.abs(b[i]));
-    const k = Math.min(1 / peak, 4) * (H / 2 - 4 * r);   // gentle auto-gain, so quiet clips stay visible
-    for (let i = 0; i < span; i++) {
-      const x = i / (span - 1) * W, y = H / 2 - b[s + i] * k;
-      i ? g.lineTo(x, y) : g.moveTo(x, y);
-    }
-  } else { g.moveTo(0, H / 2); g.lineTo(W, H / 2); }
-  g.stroke();
-}
-
-function loop() {
-  if (!current) return;
-  draw(current, true);
-  requestAnimationFrame(loop);
-}
-
-const ro = new ResizeObserver(() => players.forEach(p => draw(p, p === current)));
-players.forEach(p => ro.observe(p.canvas));
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => players.forEach(p => draw(p, p === current)));
-
-// ---- Live demo, scaled from its desktop size; full screen gives it the whole screen.
-const stage = document.getElementById("stage");
-const fit = () => { const app = stage.querySelector(".app"); if (app) app.style.transform = `scale(${stage.clientWidth / APP_W})`; };
-const stageRO = new ResizeObserver(fit);
-stageRO.observe(stage);
-
-function load() {
-  let app = stage.querySelector(".app");
-  if (app) return app;
-  app = document.createElement("iframe");
-  app.className = "app"; app.src = DEMO_URL; app.title = "Engine MCP live demo"; app.allow = "autoplay; fullscreen";
-  stage.appendChild(app); fit();
-  document.getElementById("start")?.remove();
-  app.addEventListener("load", () => stage.querySelector(".poster")?.remove(), { once: true });
-  return app;
-}
-const canFull = !!(stage.requestFullscreen || stage.webkitRequestFullscreen);
-
-document.getElementById("start").addEventListener("click", () => {
-  // Scaled to a phone the app would be unreadable: it gets its own tab, with its phone layout.
-  if (stage.clientWidth < 600) { window.open(DEMO_URL, "_blank", "noopener"); return; }
-  load();
-});
-const expand = on => { stage.classList.toggle("max", on); document.body.classList.toggle("lock", on); fit(); };
-document.getElementById("full").addEventListener("click", () => {
-  load();
-  if (!canFull) return expand(true);
-  try {
-    const r = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
-    if (r && r.catch) r.catch(() => expand(true));
-  } catch (e) { expand(true); }
-  // Some views refuse without saying so: if nothing changed, fill the window instead.
-  setTimeout(() => { if (!document.fullscreenElement && !document.webkitFullscreenElement) expand(true); }, 600);
-});
-document.getElementById("close").addEventListener("click", () => expand(false));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && stage.classList.contains("max")) expand(false); });
-document.addEventListener("fullscreenchange", () => { if (document.fullscreenElement) expand(false); fit(); });
-
-// The demo runs on a small server that can be offline: say so instead of showing a broken frame.
+// ---- Live demo: say so when its server is offline.
 fetch(DEMO_URL, { mode: "no-cors", cache: "no-store" }).then(() => {}, () => {
-  const start = document.getElementById("start");
-  if (!start) return;
-  start.remove();
-  document.getElementById("full").hidden = true;
-  const note = document.createElement("p");
-  note.className = "offline";
-  note.innerHTML = 'The live demo is offline right now. The <a href="#examples">audio examples</a> below were recorded from it.';
-  stage.appendChild(note);
+  document.getElementById("demoCard").classList.add("off");
+  document.getElementById("demoLabel").textContent = "Demo offline right now";
 });
 
 // ---- Contents: mark the section being read.
@@ -598,11 +549,21 @@ const seen = new IntersectionObserver(entries => {
 }, { rootMargin: "-20% 0px -70% 0px" });
 links.forEach(a => { const s = document.querySelector(a.getAttribute("href")); if (s) seen.observe(s); });
 
-document.getElementById("copyBib").addEventListener("click", e => {
-  navigator.clipboard?.writeText(document.getElementById("bib").textContent).then(() => {
-    e.target.textContent = "Copied";
-    setTimeout(() => e.target.textContent = "Copy BibTeX", 1500);
-  }).catch(() => {});
+// ---- Copy BibTeX: the clipboard API where allowed, otherwise the old copy command.
+const copyBtn = document.getElementById("copyBib");
+copyBtn.addEventListener("click", async () => {
+  const text = document.getElementById("bib").textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    t.remove();
+  }
+  if (!ok) { const r = document.createRange(); r.selectNodeContents(document.getElementById("bib")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  copyBtn.textContent = ok ? "Copied" : "Selected: press ⌘C";
+  setTimeout(() => copyBtn.textContent = "Copy", 2000);
 });
 }
 </script>
