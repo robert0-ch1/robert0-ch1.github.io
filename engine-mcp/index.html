@@ -67,7 +67,7 @@ main { max-width: 760px; }
 .abstract h2 { margin-top: 40px; }
 
 /* Key figures: a ruled row, like a results table */
-.figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--text); border-bottom: 1px solid var(--line); margin: 24px 0 0; }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--text); border-bottom: 1px solid var(--line); margin: 24px 0 0; }
 .figures div { padding: 12px 14px 14px 0; }
 .figures b { display: block; font: 600 1.45rem/1.1 var(--serif); white-space: nowrap; }
 .figures b.win { color: var(--accent); }
@@ -127,8 +127,8 @@ main { max-width: 760px; }
 .diagram .wire.cmd { stroke: var(--accent); }
 .diagram .arrow { fill: var(--muted); }
 .diagram .arrow.cmd { fill: var(--accent); }
-.points { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--line); }
-.points li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+.points { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+.points li { font-size: 0.95rem; }
 .points b { display: block; }
 figure { margin: 24px 0; }
 figure img { width: 100%; height: auto; display: block; }
@@ -152,7 +152,6 @@ footer a { color: inherit; }
 @media (max-width: 700px) {
   body { font-size: 16.5px; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .figures div:last-child { grid-column: 1 / -1; }
   .points { grid-template-columns: minmax(0, 1fr); }
   .cond { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
@@ -200,7 +199,6 @@ footer a { color: inherit; }
     <div><b class="win">p = 0.039</b><span>SOUND</span></div>
     <div><b class="win">p &lt; 0.001</b><span>ACTION</span></div>
     <div><b>17</b><span>vehicles</span></div>
-    <div><b>9</b><span>MCP tools</span></div>
   </div>
 </section>
 
@@ -210,7 +208,7 @@ footer a { color: inherit; }
     <img src="media/interface.webp" width="1600" height="1000" alt="The Engine MCP interface: chat, rev timeline, spectrogram and synthesiser controls.">
     <span class="go"><span id="demoLabel">Start the demo ↗</span></span>
   </a>
-  <p class="hint">Headphones on. Try “a taxi arriving and pulling up beside me”.</p>
+  <p class="hint">Put headphones on and try “a taxi arriving and pulling up beside me”.</p>
 </section>
 
 <section id="examples">
@@ -220,9 +218,8 @@ footer a { color: inherit; }
 
 <section id="method">
   <h2>How it works</h2>
-  <figure class="diagram" aria-label="System architecture">
-<svg viewBox="0 0 1000 600" role="img" aria-labelledby="archTitle">
-  <title id="archTitle">Architecture: the browser sends the prompt and current state to the proxy; the proxy runs the language model with the MCP server's tools; the MCP server validates each call, simulates driving and movement, and sends commands back to the browser's timeline, synthesiser and effects.</title>
+  <figure class="diagram">
+<svg viewBox="0 0 1000 600" role="img" aria-label="System diagram">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 0L10 5L0 10z"/></marker>
     <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow cmd" d="M0 0L10 5L0 10z"/></marker>
@@ -316,22 +313,22 @@ footer a { color: inherit; }
 </svg>
   </figure>
   <ul class="points">
-    <li><b>The model describes, physics decides</b>A driver script becomes revs through a drivetrain simulation.</li>
-    <li><b>Movement follows the speed</b>Passes and circles come from simulated speed and grip.</li>
-    <li><b>Distance you can hear</b>Reverb fades half as fast as the direct sound.</li>
-    <li><b>One model card</b>Everything engine-specific lives in one file.</li>
-    <li><b>Any model, free by default</b>Local LM Studio first, then the free Nemotron.</li>
-    <li><b>Validated, then editable</b>Every call is checked, then lands on the timeline.</li>
+    <li><b>The model never touches the audio</b>It writes a short driving plan. A simulated engine and gearbox work out the revs.</li>
+    <li><b>Movement comes from the driving</b>How a car passes or circles you depends on its speed and grip.</li>
+    <li><b>Far away sounds far away</b>The echo fades more slowly than the engine itself.</li>
+    <li><b>One file per instrument</b>Everything about the engine sits in a single model card.</li>
+    <li><b>Runs on free models</b>A local model if you have one, a free online one if not.</li>
+    <li><b>You can always fix it by hand</b>Everything the model does shows up on the timeline.</li>
   </ul>
 </section>
 
 <section id="study">
   <h2>Listening study</h2>
-  <p>15 listeners rated each stimulus against a written target, for <b>SOUND</b> (engine character) and <b>ACTION</b> (behaviour over time).</p>
+  <p>15 listeners compared each clip with a short description, rating how the engine sounds (<b>SOUND</b>) and what it does (<b>ACTION</b>).</p>
   <div id="targets"></div>
   <figure class="chart">
     <img src="media/results.png" alt="Bar charts of mean ratings. SOUND: city car manual about 40, language 53; tractor manual 76, language 46; sports car manual 43, language 78. ACTION: city car manual 77, language 78; tractor manual 57, language 69; sports car manual 55, language 84.">
-    <figcaption>Mean ratings, manual vs language-mediated. Error bars: standard error.</figcaption>
+    <figcaption>Average ratings for clips made by hand and through the system. Bars show standard error.</figcaption>
   </figure>
 </section>
 
@@ -548,6 +545,9 @@ const seen = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); });
 }, { rootMargin: "-20% 0px -70% 0px" });
 links.forEach(a => { const s = document.querySelector(a.getAttribute("href")); if (s) seen.observe(s); });
+const mark = a => links.forEach(l => l.classList.toggle("on", l === a));
+links.forEach(a => a.addEventListener("click", () => setTimeout(() => mark(a), 700)));
+addEventListener("scroll", () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) mark(links[links.length - 1]); }, { passive: true });
 
 // ---- Copy BibTeX: the clipboard API where allowed, otherwise the old copy command.
 const copyBtn = document.getElementById("copyBib");
