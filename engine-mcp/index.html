@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engine MCP · Natural-language Control of a Procedural Engine Synthesiser</title>
 <meta name="description" content="A large language model translates natural-language descriptions into validated MCP operations for a real-time procedural engine synthesiser.">
+<!-- Provisional: kept out of search engines until the co-author has seen it. Remove this line to let it be indexed. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://robert0-ch1.github.io/engine-mcp/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robert0-ch1.github.io/engine-mcp/">
 <meta property="og:title" content="Natural-language Control of a Procedural Engine Synthesiser Using an MCP Server">
 <meta property="og:description" content="Describe a vehicle and what it does; the model drives a live procedural engine synthesiser through validated MCP tools.">
 <meta property="og:image" content="https://robert0-ch1.github.io/engine-mcp/media/og.jpg">
@@ -12,7 +17,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="media/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Same display face as robertochiurazzi.com, so the paper page matches the homepage. */
+@font-face { font-family: "Space Grotesk"; src: url("media/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 :root {
   --bg: #ffffff;
   --bg-soft: #f5f5f4;
@@ -45,7 +53,7 @@ body {
 }
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
 a { color: var(--accent); }
-h1, h2, h3 { line-height: 1.25; }
+h1, h2, h3 { line-height: 1.2; font-family: "Space Grotesk", Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
 h2 { font-size: 1.45rem; margin: 56px 0 12px; border-top: 1px solid var(--line); padding-top: 32px; }
 p { margin: 0 0 14px; }
 .muted { color: var(--muted); }
@@ -53,8 +61,7 @@ p { margin: 0 0 14px; }
 
 /* Header */
 header { text-align: center; padding: 56px 0 8px; }
-header .venue { font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; margin: 0 auto 20px; max-width: 820px; }
+header h1 { font-size: clamp(1.75rem, 4.4vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margin: 0 auto 20px; max-width: 820px; text-wrap: balance; }
 .authors { font-size: 1.1rem; margin-bottom: 4px; }
 .affil { color: var(--muted); margin-bottom: 24px; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -102,7 +109,7 @@ header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; margin: 0 a
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 th, td { text-align: left; vertical-align: top; padding: 12px 10px; border-bottom: 1px solid var(--line); }
-th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
 td.prompt { font-style: italic; min-width: 200px; }
 td.did { color: var(--muted); font-size: 0.85rem; min-width: 180px; }
 audio { width: 100%; min-width: 220px; height: 36px; }
@@ -147,14 +154,27 @@ pre {
   font: 13px/1.55 "JetBrains Mono", ui-monospace, monospace; margin: 0;
 }
 .copy { float: right; margin: 0 0 8px 8px; }
-footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; text-align: center; }
+footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; text-align: center; }
+footer a { color: inherit; }
+
+/* Key figures from the paper */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 28px 0 0; }
+.figures div { background: var(--bg); padding: 14px 16px; }
+.figures b { display: block; font: 700 clamp(1.5rem, 3vw, 1.9rem)/1.1 "Space Grotesk", Inter, sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+.figures b.win { color: var(--accent); }
+.figures span { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+@media (max-width: 820px) { .figures { grid-template-columns: 1fr 1fr; } .figures div:last-child { grid-column: 1 / -1; } }
+
+/* Shown in place of the start button when the demo server can't be reached */
+.offline { position: absolute; inset: auto 16px 16px; background: rgba(8, 8, 9, 0.82); color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; }
+.offline a { color: #fff; }
+.btn:focus-visible, .start:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
 
 <header>
-  <div class="venue">Centre for Digital Music · Queen Mary University of London</div>
   <h1>Natural-language Control of a Procedural Engine Synthesiser Using an MCP Server</h1>
   <div class="authors">Roberto Chiurazzi &nbsp;·&nbsp; Joshua D. Reiss</div>
   <div class="affil">Centre for Digital Music, Queen Mary University of London</div>
@@ -193,6 +213,14 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
   <div class="try"><b>Try</b>“A taxi arriving and pulling up beside me.”</div>
   <div class="try"><b>Then follow up</b>“Make it rev more before it stops.”</div>
   <div class="try"><b>Or a whole scene</b>“A lorry leaves the motorway and drives into a long tunnel.”</div>
+</div>
+
+<div class="figures" aria-label="Key figures from the listening study and the system">
+  <div><b>15</b><span>listeners retained from 21 sessions</span></div>
+  <div><b class="win">p = 0.039</b><span>SOUND: language-mediated rated higher overall</span></div>
+  <div><b class="win">p &lt; 0.001</b><span>ACTION: language-mediated rated higher overall</span></div>
+  <div><b>17</b><span>vehicles the model can choose from</span></div>
+  <div><b>9</b><span>typed MCP tools, each call validated</span></div>
 </div>
 
 <h2 id="abstract">Abstract</h2>
@@ -309,8 +337,8 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
 
   <rect class="inner" x="412" y="492" width="266" height="70" rx="8"/>
   <text class="t" x="426" y="516">Model card</text>
-  <text class="s" x="426" y="536">17 vehicles · 14 parameters</text>
-  <text class="s" x="426" y="552">ranges, presets, tone calibration</text>
+  <text class="s" x="426" y="536">17 vehicles · 14 parameters · guide</text>
+  <text class="s" x="426" y="552">speed, grip, presets, calibration</text>
 
   <path class="wire" d="M545 176V224" marker-start="url(#ah)" marker-end="url(#ah)"/>
   <text class="s" x="555" y="205">stdio · MCP</text>
@@ -318,11 +346,11 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
   <!-- Model -->
   <rect class="panel" x="790" y="80" width="200" height="150" rx="14"/>
   <text class="h" x="808" y="110">Language model</text>
-  <text class="s" x="808" y="134">via OpenRouter, Groq</text>
-  <text class="s" x="808" y="152">or a local model</text>
+  <text class="s" x="808" y="134">OpenRouter, Groq, Anthropic</text>
+  <text class="s" x="808" y="152">or local: LM Studio, Ollama</text>
   <text class="s" x="808" y="178">Nemotron (free), Claude,</text>
-  <text class="s" x="808" y="196">GPT-OSS…</text>
-  <text class="s" x="808" y="214">swappable per request</text>
+  <text class="s" x="808" y="196">GPT-OSS… free ones hand</text>
+  <text class="s" x="808" y="214">over to each other</text>
 
   <!-- Wires between the columns -->
   <path class="wire" d="M284 115H394" marker-end="url(#ah)"/>
@@ -344,11 +372,15 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
 <ul class="points">
   <li><b>The model describes, physics decides.</b> For a driving scene the model writes a short driver script (idle, pull away through three gears, brake). A drivetrain simulation with torque, clutch, gear ratios and drag turns it into the rev curve, so gear-change dips and engine braking come out right without hand-written rules.</li>
   <li><b>Movement follows the speed.</b> When the vehicle drives past, around or through the listener, its path is computed from the simulated speed. A stationary engine stays put unless the model gives a reason to move it.</li>
+  <li><b>Circles a vehicle could really drive.</b> A circling vehicle follows a loop whose radius comes from its speed and the cornering grip of that vehicle, so a Formula 1 car corners far tighter than a lorry at the same speed. The listener stands inside the loop, nearer its front: each lap the vehicle passes close in front and goes round far behind, so distance and Doppler pitch change as they would at a track.</li>
+  <li><b>Distance you can hear.</b> The direct sound falls with distance and the reverb falls half as fast, so a far vehicle has more room than direct sound, the main cue for distance, without the room taking over.</li>
+  <li><b>Everything about the engine lives in one model card.</b> The parameters, presets, vehicle profiles (top speed, grip, gears), the loudness and tone calibration and the guide the model reads are in one file. The MCP server and the proxy contain nothing specific to the engine, so another procedural model can be connected by writing its own card.</li>
+  <li><b>Any model, free by default.</b> The same tools work with Claude, GPT-OSS, Nemotron, Llama or a local model. A local model in LM Studio is used when it is running; otherwise the turn goes to the free Nemotron on OpenRouter. Paid models are never used as a fallback.</li>
   <li><b>Validated, then visible.</b> Every tool call is checked against the synthesiser’s schema before it plays. The result lands on the timeline as ordinary curves and lanes, which the user can redraw, undo or refine with a follow-up prompt.</li>
 </ul>
 
 <h2 id="study">Listening study</h2>
-<p>The study evaluated the system as described in the paper (August 2026). Since then the demo has gained the driving simulation, binaural movement around the listener, and changes of space within a scene.</p>
+<p>The study evaluated the system as described in the paper (August 2026). Since then the demo has gained the driving simulation, binaural movement around the listener, changes of space within a scene, circling paths derived from speed and grip, reverb that fades with distance, and free local models.</p>
 <p>Fifteen listeners (after screening) rated how well each stimulus matched a written target on two pages: <b>SOUND</b>, the engine character, and <b>ACTION</b>, the behaviour over time. The same researcher produced the manual and language-mediated stimuli with the same synthesiser, within ten minutes each. These are the stimuli as presented in the test.</p>
 <div class="table-wrap">
 <table class="study">
@@ -396,7 +428,10 @@ footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
 }</pre>
 
 <footer>
-  Engine synthesis based on the Nemisindo engine model. © 2026 Roberto Chiurazzi.
+  Engine synthesis based on the Nemisindo engine model. © 2026 Roberto Chiurazzi ·
+  <a href="https://robertochiurazzi.com/">robertochiurazzi.com</a> ·
+  chiurazzirob@gmail.com<br>
+  Page updated 8 December 2026.
 </footer>
 </main>
 
@@ -412,6 +447,20 @@ function fit() {
   if (app) app.style.transform = `scale(${stage.clientWidth / APP_W})`;
 }
 addEventListener("resize", fit);
+
+// The demo runs on a small server that can be offline. Check it first, so a
+// visitor gets a clear message instead of a broken frame.
+const reachable = fetch(DEMO_URL, { mode: "no-cors", cache: "no-store" }).then(() => true, () => false);
+reachable.then(ok => {
+  if (ok) return;
+  const start = document.getElementById("start");
+  if (!start) return;
+  start.remove();
+  const note = document.createElement("p");
+  note.className = "offline";
+  note.innerHTML = 'The live demo is offline right now. The <a href="#examples">audio examples</a> below were recorded from it.';
+  stage.appendChild(note);
+});
 
 document.getElementById("start").addEventListener("click", () => {
   // Scaled to a phone, the app would be unreadable: open it in its own tab, where it has a phone layout.
